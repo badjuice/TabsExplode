@@ -226,6 +226,19 @@ if (isGecko) {
   });
 }
 
+// Zen's folder nesting lives only in its session file, which needs a file
+// picker, and a picker would close the popup. So the import gets its own tab.
+// Gecko only, since Zen is a Firefox fork.
+if (isGecko) {
+  const zenImport = el("zen-import");
+  zenImport.hidden = false;
+  zenImport.querySelector("a").addEventListener("click", (event) => {
+    event.preventDefault();
+    api.tabs.create({ url: api.runtime.getURL("zen/zen.html") });
+    window.close();
+  });
+}
+
 // Both come from the manifest so each build reports its own version and neither
 // value has to be duplicated in code.
 const manifest = api.runtime.getManifest();

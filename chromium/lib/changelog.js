@@ -1,6 +1,25 @@
 // Generated from CHANGELOG.md by tools/changelog.mjs. Do not edit by hand.
 export const RELEASES = [
   {
+    "version": "1.11.0",
+    "date": "2026-10-15",
+    "sections": [
+      {
+        "kind": "Added",
+        "items": [
+          "Zen folders and subfolders. Zen keeps folder nesting only in its session file, so a new page (Import Zen folders, from the popup) reads zen-sessions.jsonlz4 and writes Essentials, pinned tabs, every folder and subfolder, and normal tabs as nested bookmarks, one folder per Space.",
+          "tools/zen-export.mjs writes the same tree to a bookmarks.html that any browser can import, without loading the extension at all."
+        ]
+      },
+      {
+        "kind": "Fixed",
+        "items": [
+          "Documented why the popup came up blank on Linux. Flatpak browsers can only read the one file picked in Load Temporary Add-on, so an unpacked manifest.json loads without its popup. Load a packed .xpi instead."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.10.0",
     "date": "2026-08-05",
     "sections": [

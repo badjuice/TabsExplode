@@ -5,6 +5,23 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-10-15
+
+### Added
+
+- Zen folders and subfolders. Zen keeps folder nesting only in its session
+  file, so a new page (Import Zen folders, from the popup) reads
+  `zen-sessions.jsonlz4` and writes Essentials, pinned tabs, every folder and
+  subfolder, and normal tabs as nested bookmarks, one folder per Space.
+- `tools/zen-export.mjs` writes the same tree to a bookmarks.html that any
+  browser can import, without loading the extension at all.
+
+### Fixed
+
+- Documented why the popup came up blank on Linux. Flatpak browsers can only
+  read the one file picked in Load Temporary Add-on, so an unpacked
+  `manifest.json` loads without its popup. Load a packed `.xpi` instead.
+
 ## [1.10.0] - 2026-08-05
 
 ### Added
@@ -184,6 +201,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   half-written folder behind.
 - Untitled groups are numbered; duplicate group names get a ` (2)` suffix.
 
+[1.11.0]: https://github.com/badjuice/TabsExplode/releases/tag/v1.11.0
 [1.10.0]: https://github.com/badjuice/TabsExplode/releases/tag/v1.10.0
 [1.9.0]: https://github.com/badjuice/TabsExplode/releases/tag/v1.9.0
 [1.8.0]: https://github.com/badjuice/TabsExplode/releases/tag/v1.8.0

@@ -100,14 +100,23 @@ Temporary add-ons are removed when the browser restarts, so this has to be
 repeated each session. A signed build for permanent installation is on the
 roadmap.
 
+**Linux with a Flatpak or Snap browser:** the sandbox lets the browser read only
+the single file you pick, so loading `manifest.json` leaves the popup blank.
+Pack the extension and load the `.xpi` instead, from a folder the browser can
+see such as `~/Downloads`:
+
+    cd firefox && zip -r ~/Downloads/tabsexplode.xpi .
+
 On Zen specifically, two things to know.
 
-Its nested **tab folders** are Zen's own feature, separate from Firefox's native
-tab groups. Native groups are read normally; whether Zen's tab folders surface
-through the same API is untested. If saved folders come out named `Group 1`,
-`Group 2` instead of your real group names, they don't.
+Its nested **tab folders** are Zen's own feature, and the extension APIs show
+them as flat groups. To keep folders, subfolders, Essentials and pinned tabs,
+use **Import Zen folders…** in the popup and pick `zen-sessions.jsonlz4` from
+your Zen profile folder. Without the extension,
+`node tools/zen-export.mjs` writes the same tree to an importable
+bookmarks.html.
 
-**Only the active Space is saved.** Zen exposes no Spaces API to extensions, so
+**The popup's Save covers only the active Space.** Zen exposes no Spaces API to extensions, so
 a saved folder has no way to record which Space a tab belonged to. Pooling
 every Space into one folder unlabelled would be worse than leaving them out. The
 popup says how many tabs it skipped, so this is never silent.
