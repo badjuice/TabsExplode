@@ -78,6 +78,9 @@ async function refreshPreview() {
   const notes = [];
   // Said out loud rather than dropped silently. Tabs vanishing from a save with
   // no explanation is what made this confusing in the first place.
+  // Save only sees flat groups, so on Zen a subfolder lands beside its parent
+  // and the parent folder itself is lost. The import keeps the tree.
+  if (groups && (await isZen())) notes.push("Zen subfolders are saved flat here. Use Import Zen folders below to keep them nested.");
   if (hidden) notes.push(`Only the active space is saved; ${plural(hidden, "tab")} elsewhere skipped.`);
   if (skipped) notes.push(`${plural(skipped, "tab")} without an address will be skipped.`);
   if (preview.closesTabs) notes.push("Saved tabs will be closed afterwards.");
@@ -228,8 +231,19 @@ if (isGecko) {
 
 // Zen's folder nesting lives only in its session file, which needs a file
 // picker, and a picker would close the popup. So the import gets its own tab.
-// Gecko only, since Zen is a Firefox fork.
-if (isGecko) {
+// getBrowserInfo is Gecko-only; if it is missing or fails, any Gecko build
+// shows the link rather than risk hiding it on Zen.
+let zenCheck = null;
+function isZen() {
+  if (!isGecko) return Promise.resolve(false);
+  zenCheck ??= Promise.resolve(api.runtime.getBrowserInfo?.())
+    .then((info) => !info || /zen/i.test(info.name ?? ""))
+    .catch(() => true);
+  return zenCheck;
+}
+
+isZen().then((zen) => {
+  if (!zen) return;
   const zenImport = el("zen-import");
   zenImport.hidden = false;
   zenImport.querySelector("a").addEventListener("click", (event) => {
@@ -237,7 +251,7 @@ if (isGecko) {
     api.tabs.create({ url: api.runtime.getURL("zen/zen.html") });
     window.close();
   });
-}
+});
 
 // Both come from the manifest so each build reports its own version and neither
 // value has to be duplicated in code.

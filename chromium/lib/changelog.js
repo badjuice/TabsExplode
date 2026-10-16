@@ -1,6 +1,18 @@
 // Generated from CHANGELOG.md by tools/changelog.mjs. Do not edit by hand.
 export const RELEASES = [
   {
+    "version": "1.11.1",
+    "date": "2026-10-16",
+    "sections": [
+      {
+        "kind": "Changed",
+        "items": [
+          "On Zen, the popup says that Save keeps subfolders flat and points to Import Zen folders, which keeps the parent folder and the nesting. The import link now shows only on Zen, not on plain Firefox."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.11.0",
     "date": "2026-10-15",
     "sections": [

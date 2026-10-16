@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.1] - 2026-10-16
+
+### Changed
+
+- On Zen, the popup says that Save keeps subfolders flat and points to Import
+  Zen folders, which keeps the parent folder and the nesting. The import link
+  now shows only on Zen, not on plain Firefox.
+
 ## [1.11.0] - 2026-10-15
 
 ### Added
@@ -201,6 +209,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   half-written folder behind.
 - Untitled groups are numbered; duplicate group names get a ` (2)` suffix.
 
+[1.11.1]: https://github.com/badjuice/TabsExplode/releases/tag/v1.11.1
 [1.11.0]: https://github.com/badjuice/TabsExplode/releases/tag/v1.11.0
 [1.10.0]: https://github.com/badjuice/TabsExplode/releases/tag/v1.10.0
 [1.9.0]: https://github.com/badjuice/TabsExplode/releases/tag/v1.9.0
