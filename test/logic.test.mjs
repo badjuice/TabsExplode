@@ -168,18 +168,19 @@ function check(name, actual, expected) {
     [
       "TabsExplode Saved Tabs/",
       "  2026-08-04 17.20/",
+      "    [Pinned Tabs]/",
+      "      Pinned",
       "    Research/",
       "      A",
       "      B",
       "    Group 1/",
       "      C",
-      "    Pinned",
       "    HN",
       "    Loose",
     ].join("\n"),
   );
   check("single window counts", plan.counts, {
-    windows: 1, tabs: 6, groups: 2, skipped: 1, hidden: 1,
+    windows: 1, tabs: 6, groups: 2, pinned: 1, skipped: 1, hidden: 1,
   });
   check("tab in an inactive Space is left out", tree.includes("D"), false);
   check("its now-empty group folder is not created", tree.includes("Research (2)"), false);
@@ -196,7 +197,8 @@ function check(name, actual, expected) {
     [
       "TabsExplode Saved Tabs/",
       "  2026-08-04 17.20/",
-      "    Pinned",
+      "    [Pinned Tabs]/",
+      "      Pinned",
       "    HN",
       "    Research/",
       "      A",
@@ -218,12 +220,13 @@ function check(name, actual, expected) {
       "TabsExplode Saved Tabs/",
       "  2026-08-04 17.20/",
       "    Window 1/",
+      "      [Pinned Tabs]/",
+      "        Pinned",
       "      Research/",
       "        A",
       "        B",
       "      Group 1/",
       "        C",
-      "      Pinned",
       "      HN",
       "      Loose",
       "    Window 2/",
@@ -231,7 +234,7 @@ function check(name, actual, expected) {
     ].join("\n"),
   );
   check("all windows counts", plan.counts, {
-    windows: 2, tabs: 7, groups: 2, skipped: 1, hidden: 1,
+    windows: 2, tabs: 7, groups: 2, pinned: 1, skipped: 1, hidden: 1,
   });
 }
 
@@ -244,12 +247,13 @@ function check(name, actual, expected) {
     [
       "TabsExplode Saved Tabs/",
       "  2026-08-04 17.20/",
+      "    [Pinned Tabs]/",
+      "      Pinned",
       "    Group 1/",
       "      A",
       "      B",
       "    Group 2/",
       "      C",
-      "    Pinned",
       "    HN",
       "    Loose",
     ].join("\n"),

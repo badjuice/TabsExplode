@@ -48,14 +48,14 @@ assert.deepStrictEqual(counts, { tabs: 5, folders: 3, essentials: 1, skipped: 0,
 const shape = (nodes) =>
   nodes.map((n) => (n.kind === "tab" ? n.url : { [n.title]: shape(n.children) }));
 assert.deepStrictEqual(shape(roots), [
-  { Essentials: ["https://ess"] },
-  { Work: [{ Pinned: [{ Parent: ["https://p1", { Child: ["https://c1"] }] }, "https://loose"] }] },
-  { Home: [{ Pinned: [{ Empty: [] }] }, { Tabs: ["https://normal"] }] },
+  { "[Essential Tabs]": ["https://ess"] },
+  { Work: [{ "[Pinned Tabs]": [{ Parent: ["https://p1", { Child: ["https://c1"] }] }, "https://loose"] }] },
+  { Home: [{ "[Pinned Tabs]": [{ Empty: [] }] }, { Tabs: ["https://normal"] }] },
 ]);
 
 // A single Space drops its wrapper folder.
 const single = buildTree({ ...session, spaces: [session.spaces[0]], folders: session.folders.slice(0, 2) });
-assert.deepStrictEqual(shape(single.roots).map((n) => Object.keys(n)[0]), ["Essentials", "Pinned", "Tabs"]);
+assert.deepStrictEqual(shape(single.roots).map((n) => Object.keys(n)[0]), ["[Essential Tabs]", "[Pinned Tabs]", "Tabs"]);
 
 const html = toBookmarksHtml([{ kind: "tab", title: 'a<b>"c"', url: "https://x/?a=1&b=2" }]);
 assert.match(html, /HREF="https:\/\/x\/\?a=1&amp;b=2">a&lt;b&gt;&quot;c&quot;</);

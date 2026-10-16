@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { PINNED_FOLDER } from "./names.js";
 
 export async function write(plan, { rootId, containerName, sessionName, groupPlacement }) {
   const container = await findOrCreateFolder(rootId, containerName);
@@ -25,7 +26,7 @@ export async function write(plan, { rootId, containerName, sessionName, groupPla
 
       const folder = await api.bookmarks.create({
         parentId: parent.id,
-        title: uniqueName(node.name, usedNames),
+        title: uniqueName(node.kind === "pinned" ? PINNED_FOLDER : node.name, usedNames),
       });
       for (const tab of node.tabs) {
         await create(folder.id, tab);
@@ -37,14 +38,18 @@ export async function write(plan, { rootId, containerName, sessionName, groupPla
   return { folderId: session.id, written };
 }
 
+// The pinned folder always comes first, as pinned tabs do in the strip. Then
 // "top" lifts every group folder above the loose tabs; "inline" leaves each
 // group where its tabs sat in the strip. Either way the relative order within
 // groups and within loose tabs is untouched.
 function order(nodes, groupPlacement) {
-  if (groupPlacement !== "top") return nodes;
+  const pinned = nodes.filter((node) => node.kind === "pinned");
+  const rest = nodes.filter((node) => node.kind !== "pinned");
+  if (groupPlacement !== "top") return [...pinned, ...rest];
   return [
-    ...nodes.filter((node) => node.kind === "group"),
-    ...nodes.filter((node) => node.kind === "tab"),
+    ...pinned,
+    ...rest.filter((node) => node.kind === "group"),
+    ...rest.filter((node) => node.kind === "tab"),
   ];
 }
 

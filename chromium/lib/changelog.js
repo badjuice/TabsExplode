@@ -1,6 +1,24 @@
 // Generated from CHANGELOG.md by tools/changelog.mjs. Do not edit by hand.
 export const RELEASES = [
   {
+    "version": "1.12.0",
+    "date": "2026-10-16",
+    "sections": [
+      {
+        "kind": "Added",
+        "items": [
+          "Pinned tabs are saved into a [Pinned Tabs] folder, placed first in each save (or each window's folder), on Chromium, Firefox and Zen alike. A pinned tab inside a group stays in that group."
+        ]
+      },
+      {
+        "kind": "Changed",
+        "items": [
+          "The Zen import names its folders [Essential Tabs] and [Pinned Tabs], matching the regular Save."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.11.1",
     "date": "2026-10-16",
     "sections": [

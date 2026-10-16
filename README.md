@@ -143,6 +143,9 @@ disappear along with its last tab.
 - [x] Bookmark every open tab in one click
 - [x] Tab groups saved as folders, with their real titles
 - [x] Group folders hoisted to the top, or left in tab order
+- [x] Pinned tabs saved into a `[Pinned Tabs]` folder, first in every save
+- [x] Zen folders, subfolders and Essentials (`[Essential Tabs]`) through
+      Import Zen folders, or `tools/zen-export.mjs`
 - [x] Current window or every open window
 - [x] Optional close-after-save
 - [x] Configurable destination and parent folder
@@ -154,6 +157,7 @@ disappear along with its last tab.
 - [ ] Popup remembers last-used choices
 - [ ] Restore: rebuild windows and tab groups from a saved folder
 - [ ] Published to the Chrome Web Store and AMO
+- [ ] Zen: keep subfolders and Essentials in the regular Save (see TODO.md)
 
 ## Browser support
 

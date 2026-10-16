@@ -1,3 +1,5 @@
+import { ESSENTIAL_FOLDER, PINNED_FOLDER } from "./names.js";
+
 // Reads Zen's zen-sessions.jsonlz4 into a bookmark tree. Zen keeps folder
 // nesting (folders[].parentId) only in this file; the tabGroups API exposes
 // folders as flat groups, so a subfolder can't be rebuilt from the extension
@@ -50,7 +52,7 @@ export function parseSession(bytes) {
 }
 
 // Node shapes: { kind: "folder", title, children } and { kind: "tab", title, url }.
-// Layout, per Space: Pinned (folders nested as in the sidebar, then loose
+// Layout, per Space: [Pinned Tabs] (folders nested as in the sidebar, then loose
 // pinned tabs in order), then Tabs (unpinned). Essentials are shared across
 // Spaces in Zen, so they get one top-level folder. With a single Space its
 // wrapper folder is dropped.
@@ -62,7 +64,7 @@ export function buildTree(session) {
     folderInfo.set(folder.id, { ...folderInfo.get(folder.id), ...folder });
   }
 
-  const essentials = folderNode("Essentials");
+  const essentials = folderNode(ESSENTIAL_FOLDER);
   const perSpace = new Map();
   const spaceFor = (id) => {
     // An unknown Space id falls into the only Space when there is just one.
@@ -72,7 +74,7 @@ export function buildTree(session) {
       const space = spaces.find((s) => s.uuid === key);
       perSpace.set(key, {
         node: folderNode(space?.name || "Other tabs"),
-        pinned: folderNode("Pinned"),
+        pinned: folderNode(PINNED_FOLDER),
         tabs: folderNode("Tabs"),
       });
     }

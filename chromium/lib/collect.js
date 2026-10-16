@@ -11,7 +11,7 @@ export async function collect(scope, currentWindowId) {
       ? (await api.windows.getAll({ windowTypes: ["normal"] })).map((win) => win.id)
       : [currentWindowId];
 
-  const counts = { windows: 0, tabs: 0, groups: 0, skipped: 0, hidden: 0 };
+  const counts = { windows: 0, tabs: 0, groups: 0, pinned: 0, skipped: 0, hidden: 0 };
   const collected = [];
 
   for (const windowId of windowIds) {
@@ -20,6 +20,7 @@ export async function collect(scope, currentWindowId) {
     const tabIds = [];
     let untitled = 0;
     let open = null;
+    let pinned = null;
 
     // tabs.query, not windows.get({ populate: true }). Zen hides every tab
     // belonging to an inactive Space, and the populated window object leaves
@@ -45,6 +46,18 @@ export async function collect(scope, currentWindowId) {
       counts.tabs++;
 
       const groupId = tab.groupId ?? UNGROUPED;
+      // Loose pinned tabs share one folder per window. A pinned tab inside a
+      // group (Zen keeps its folders in the pinned area) stays in that group.
+      if (tab.pinned && groupId === UNGROUPED) {
+        open = null;
+        if (!pinned) {
+          pinned = { kind: "pinned", tabs: [] };
+          nodes.push(pinned);
+        }
+        pinned.tabs.push(entry);
+        counts.pinned++;
+        continue;
+      }
       if (groupId === UNGROUPED) {
         open = null;
         nodes.push({ kind: "tab", ...entry });
