@@ -1,6 +1,21 @@
 // Generated from CHANGELOG.md by tools/changelog.mjs. Do not edit by hand.
 export const RELEASES = [
   {
+    "version": "1.13.0",
+    "date": "2026-12-28",
+    "sections": [
+      {
+        "kind": "Added",
+        "items": [
+          "Firefox for Android. It gives extensions no bookmarks, so there a save is kept inside TabsExplode as a saved list instead, with the same pinned tabs and groups a bookmark save would have.",
+          "Saved lists page, opened with the Saved button: each save shows its tabs, and can be opened again all at once or one tab at a time, or deleted.",
+          "Export of one save or of all of them as a bookmarks file that Firefox, Chrome and other browsers can import, as Markdown, as text or as JSON, or copy of all their links. Files go to Downloads; Firefox asks once for permission to save them there.",
+          "Larger buttons and a full-width page on phones."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.12.0",
     "date": "2026-10-16",
     "sections": [

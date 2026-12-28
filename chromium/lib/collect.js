@@ -6,10 +6,10 @@ const UNGROUPED = -1;
 // bookmarks or tabs, so the popup can call it to preview exactly what a save
 // would write.
 export async function collect(scope, currentWindowId) {
-  const windowIds =
-    scope === "all"
-      ? (await api.windows.getAll({ windowTypes: ["normal"] })).map((win) => win.id)
-      : [currentWindowId];
+  // Firefox for Android has no windows API, and its tabs don't share one
+  // window id: all open tabs are read as the one window the phone shows.
+  const phone = !api.windows?.getAll;
+  const windowIds = phone ? [null] : scope === "all" ? await allWindowIds() : [currentWindowId];
 
   const counts = { windows: 0, tabs: 0, groups: 0, pinned: 0, skipped: 0, hidden: 0 };
   const collected = [];
@@ -26,7 +26,9 @@ export async function collect(scope, currentWindowId) {
     // belonging to an inactive Space, and the populated window object leaves
     // hidden tabs out, so a save silently captured only the active Space.
     // tabs.query returns them unless `hidden` is passed as a filter.
-    const tabs = (await api.tabs.query({ windowId })).sort((a, b) => a.index - b.index);
+    const tabs = phone
+      ? await api.tabs.query({})
+      : (await api.tabs.query({ windowId })).sort((a, b) => a.index - b.index);
     for (const tab of tabs) {
       // A hidden tab belongs to a Zen Space that isn't the active one. Spaces
       // are not exposed to extensions, so a saved folder could not record which
@@ -88,6 +90,10 @@ export async function collect(scope, currentWindowId) {
   });
 
   return { windows: collected, counts };
+}
+
+async function allWindowIds() {
+  return (await api.windows.getAll({ windowTypes: ["normal"] })).map((win) => win.id);
 }
 
 // tabGroups is core Chromium, but a fork could drop it. Tabs still carry

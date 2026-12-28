@@ -2,12 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <header class="brand">
       <img src="../icons/icon48.png" alt="" width="20" height="20" />
       <span>TabsExplode</span>
+      <button id="lists-toggle" class="toggle" type="button" hidden>Saved</button>
       <button id="view-toggle" class="toggle" type="button">About</button>
     </header>
 
@@ -64,6 +66,17 @@
         <button id="dismiss" class="ghost" type="button">Close</button>
         <button id="open" class="primary" type="button">Open folder</button>
       </div>
+    </section>
+
+    <section id="lists" hidden>
+      <h1>Saved lists</h1>
+      <p class="note" id="lists-empty">Nothing saved yet. Press Save to keep the open tabs here.</p>
+      <div class="setting" id="export-all-row">
+        <label for="export-all">All saves</label>
+        <select id="export-all" aria-label="Export all saves"></select>
+      </div>
+      <div id="saves"></div>
+      <p class="status" id="lists-status" aria-live="polite"></p>
     </section>
 
     <section id="about" hidden>

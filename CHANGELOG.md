@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-28
+
+### Added
+
+- Firefox for Android. It gives extensions no bookmarks, so there a save is
+  kept inside TabsExplode as a saved list instead, with the same pinned tabs
+  and groups a bookmark save would have.
+- Saved lists page, opened with the Saved button: each save shows its tabs,
+  and can be opened again all at once or one tab at a time, or deleted.
+- Export of one save or of all of them as a bookmarks file that Firefox,
+  Chrome and other browsers can import, as Markdown, as text or as JSON, or
+  copy of all their links. Files go to Downloads; Firefox asks once for
+  permission to save them there.
+- Larger buttons and a full-width page on phones.
+
 ## [1.12.0] - 2026-10-16
 
 ### Added

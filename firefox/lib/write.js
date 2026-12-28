@@ -42,7 +42,7 @@ export async function write(plan, { rootId, containerName, sessionName, groupPla
 // "top" lifts every group folder above the loose tabs; "inline" leaves each
 // group where its tabs sat in the strip. Either way the relative order within
 // groups and within loose tabs is untouched.
-function order(nodes, groupPlacement) {
+export function order(nodes, groupPlacement) {
   const pinned = nodes.filter((node) => node.kind === "pinned");
   const rest = nodes.filter((node) => node.kind !== "pinned");
   if (groupPlacement !== "top") return [...pinned, ...rest];

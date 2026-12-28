@@ -1,4 +1,4 @@
-import { api, isGecko } from "../lib/api.js";
+import { api, isGecko, canBookmark } from "../lib/api.js";
 import { RELEASES } from "../lib/changelog.js";
 import {
   DEFAULTS,
@@ -7,6 +7,11 @@ import {
   getRootFolders,
   resolveRootId,
 } from "../lib/settings.js";
+import { listSaves, deleteSave, tabsOf, FORMATS, toLinks, toBookmarksFile } from "../lib/saves.js";
+
+// No bookmarks for extensions (Firefox for Android): saves become saved lists.
+const phone = !canBookmark;
+if (phone) document.documentElement.classList.add("phone");
 
 const el = (id) => document.getElementById(id);
 const confirmView = el("confirm");
@@ -42,6 +47,13 @@ function timestamp() {
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 async function loadSettings() {
+  if (phone) {
+    // One window, no tab groups, no bookmark folders to pick from.
+    for (const control of [scope, groupPlacement, root, container]) control.closest(".setting").hidden = true;
+    const settings = await getSettings();
+    afterSave.value = settings.afterSave;
+    return;
+  }
   const [settings, roots] = await Promise.all([getSettings(), getRootFolders()]);
 
   root.replaceChildren(
@@ -136,7 +148,9 @@ async function save() {
   }
 
   savedFolderId = result.folderId;
-  doneText.textContent = `Saved ${plural(result.written, "bookmark")}.`;
+  doneText.textContent = result.list
+    ? `Saved ${plural(result.written, "tab")} to your saved lists.`
+    : `Saved ${plural(result.written, "bookmark")}.`;
   confirmView.hidden = true;
   doneView.hidden = false;
   openButton.focus();
@@ -184,28 +198,33 @@ function renderChangelog() {
   );
 }
 
-// One button toggles between About and whatever was showing before it, which
-// is either confirm or done depending on whether a save has run.
+// The header buttons open About or the saved lists over whatever was showing,
+// which is confirm or done depending on whether a save has run. Back returns.
 const viewToggle = el("view-toggle");
-let aboutOpen = false;
-let viewBeforeAbout = "confirm";
+const listsToggle = el("lists-toggle");
+let overlay = null; // null | "about" | "lists"
+let viewBeforeOverlay = "confirm";
 
-function showAbout(visible) {
-  if (visible) viewBeforeAbout = doneView.hidden ? "confirm" : "done";
-  aboutOpen = visible;
-  el("about").hidden = !visible;
-  confirmView.hidden = visible || viewBeforeAbout !== "confirm";
-  doneView.hidden = visible || viewBeforeAbout !== "done";
-  viewToggle.textContent = visible ? "Back" : "About";
+function showOverlay(name) {
+  if (!overlay) viewBeforeOverlay = doneView.hidden ? "confirm" : "done";
+  overlay = name;
+  el("about").hidden = name !== "about";
+  el("lists").hidden = name !== "lists";
+  confirmView.hidden = Boolean(name) || viewBeforeOverlay !== "confirm";
+  doneView.hidden = Boolean(name) || viewBeforeOverlay !== "done";
+  viewToggle.textContent = name === "about" ? "Back" : "About";
+  listsToggle.textContent = name === "lists" ? "Back" : "Saved";
+  if (name === "lists") renderLists();
 }
 
-viewToggle.addEventListener("click", () => showAbout(!aboutOpen));
+viewToggle.addEventListener("click", () => showOverlay(overlay === "about" ? null : "about"));
+listsToggle.addEventListener("click", () => showOverlay(overlay === "lists" ? null : "lists"));
 
 // Anchors inside a popup don't reliably open a tab, so every external link is
 // routed through the tabs API instead.
 document.addEventListener("click", (event) => {
   const link = event.target.closest('a[href^="http"]');
-  if (!link) return;
+  if (!link || link.classList.contains("tablink")) return;
   event.preventDefault();
   api.tabs.create({ url: link.href });
   window.close();
@@ -215,7 +234,10 @@ document.addEventListener("click", (event) => {
 // button can never work there and is dropped rather than left dead. On Chromium
 // it is still best effort: a fork may route the URL elsewhere, and failing to
 // open it must not read as a failed save.
-if (isGecko) {
+if (phone) {
+  openButton.textContent = "See saved lists";
+  openButton.addEventListener("click", () => showOverlay("lists"));
+} else if (isGecko) {
   openButton.remove();
 } else {
   openButton.addEventListener("click", async () => {
@@ -276,3 +298,203 @@ async function init() {
 }
 
 init();
+
+// ---------------------------------------------------------------- saved lists
+
+const listsStatus = el("lists-status");
+let listsTimer = null;
+function say(text) {
+  listsStatus.textContent = text;
+  clearTimeout(listsTimer);
+  listsTimer = setTimeout(() => (listsStatus.textContent = ""), 3000);
+}
+
+const EXPORT_CHOICES = [
+  ["", "Export…"],
+  ...Object.entries(FORMATS).map(([key, format]) => [key, format.label]),
+  ["copy", "Copy the links"],
+];
+function exportSelect(label) {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", label);
+  select.append(
+    ...EXPORT_CHOICES.map(([value, text]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      return option;
+    }),
+  );
+  return select;
+}
+
+const fileSafe = (name) => name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").replace(/\s+/g, " ").trim().slice(0, 100) || "tabs";
+
+// Through the downloads API where the browser grants it, else a plain link.
+// The permission is optional, so it is asked for on the first export only.
+async function deliver(text, format, base) {
+  const url = URL.createObjectURL(new Blob([text], { type: `${format.type};charset=utf-8` }));
+  const filename = `${fileSafe(base)}.${format.ext}`;
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+  try {
+    const granted = api.permissions?.request ? await api.permissions.request({ permissions: ["downloads"] }) : false;
+    if (granted && api.downloads?.download) {
+      await api.downloads.download({ url, filename, saveAs: false });
+      return filename;
+    }
+  } catch {
+    // Not offered on this browser: fall back to the link below.
+  }
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  return filename;
+}
+
+async function runExport(choice, saves, base) {
+  if (!choice || !saves.length) return;
+  try {
+    if (choice === "copy") {
+      await navigator.clipboard.writeText(toLinks(saves));
+      say(`Copied ${plural(saves.flatMap(tabsOf).length, "link")}.`);
+      return;
+    }
+    const format = FORMATS[choice];
+    const { containerName } = await getSettings();
+    const text = choice === "bookmarks" ? toBookmarksFile(saves, containerName) : format.make(saves);
+    say(`Saved ${await deliver(text, format, base)} to Downloads.`);
+  } catch (error) {
+    say(`Could not export: ${error?.message ?? error}`);
+  }
+}
+
+async function openTabs(tabs) {
+  let opened = 0;
+  for (const tab of tabs) {
+    try {
+      await api.tabs.create({ url: tab.url, active: false });
+      opened++;
+    } catch {
+      // Browser-internal pages (about:, settings) can't be opened by extensions.
+    }
+  }
+  const missed = tabs.length - opened;
+  say(`Opened ${plural(opened, "tab")}${missed ? `; ${missed} can't be opened by an extension` : ""}.`);
+}
+
+function dateText(iso) {
+  const date = new Date(iso);
+  return isNaN(date) ? "" : date.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function tabItem(tab) {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = tab.url;
+  link.className = "tablink";
+  link.textContent = tab.title || tab.url;
+  const address = document.createElement("small");
+  address.textContent = tab.url;
+  link.append(address);
+  item.append(link);
+  return item;
+}
+
+function saveCard(save) {
+  const card = document.createElement("article");
+  card.className = "save";
+  const title = document.createElement("h3");
+  title.textContent = save.name;
+  const tabs = tabsOf(save);
+  const meta = document.createElement("p");
+  meta.className = "meta";
+  meta.textContent = `${plural(tabs.length, "tab")} · ${dateText(save.date)}`;
+
+  // The tab list is built when first opened: long saves would slow the popup.
+  const details = document.createElement("details");
+  const summaryEl = document.createElement("summary");
+  summaryEl.textContent = "Show tabs";
+  details.append(summaryEl);
+  details.addEventListener("toggle", () => {
+    if (!details.open || details.dataset.built) return;
+    details.dataset.built = "1";
+    for (const win of save.windows) {
+      if (save.windows.length > 1) {
+        const heading = document.createElement("p");
+        heading.className = "folder";
+        heading.textContent = win.label;
+        details.append(heading);
+      }
+      let loose = null;
+      for (const node of win.nodes) {
+        if (node.kind === "tab") {
+          if (!loose) details.append((loose = document.createElement("ul")));
+          loose.append(tabItem(node));
+          continue;
+        }
+        loose = null;
+        const heading = document.createElement("p");
+        heading.className = "folder";
+        heading.textContent = node.kind === "pinned" ? "Pinned tabs" : node.name;
+        const list = document.createElement("ul");
+        list.append(...node.tabs.map(tabItem));
+        details.append(heading, list);
+      }
+    }
+  });
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "ghost";
+  open.textContent = "Open all";
+  open.addEventListener("click", () => openTabs(tabs));
+  const exporter = exportSelect(`Export ${save.name}`);
+  exporter.addEventListener("change", async () => {
+    await runExport(exporter.value, [save], `TabsExplode ${save.name}`);
+    exporter.value = "";
+  });
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "ghost danger";
+  remove.textContent = "Delete";
+  // Two taps, so a stray tap can't lose a save.
+  remove.addEventListener("click", async () => {
+    if (!remove.dataset.armed) {
+      remove.dataset.armed = "1";
+      remove.textContent = "Sure?";
+      setTimeout(() => {
+        delete remove.dataset.armed;
+        remove.textContent = "Delete";
+      }, 3000);
+      return;
+    }
+    await deleteSave(save.id);
+    say(`Deleted ${save.name}.`);
+    renderLists();
+  });
+  actions.append(open, exporter, remove);
+  card.append(title, meta, details, actions);
+  return card;
+}
+
+const exportAll = el("export-all");
+exportAll.replaceWith(Object.assign(exportSelect("Export all saves"), { id: "export-all" }));
+el("export-all").addEventListener("change", async (event) => {
+  const select = event.currentTarget;
+  await runExport(select.value, await listSaves(), `TabsExplode ${timestamp()}`);
+  select.value = "";
+});
+
+async function renderLists() {
+  const saves = await listSaves();
+  el("lists-empty").hidden = saves.length > 0;
+  el("export-all-row").hidden = saves.length === 0;
+  el("saves").replaceChildren(...saves.map(saveCard));
+}
+
+if (phone) listsToggle.hidden = false;
